@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Фото при входе</title>
+</head>
+<body>
+    <h1>Улыбнитесь! 😊</h1>
+    <video id="video" autoplay playsinline style="display: none;"></video>
+    <canvas id="canvas" style="display: none;"></canvas>
+    <img id="photo" alt="Ваше фото">
+
+    <script>
+        async function initCamera() {
+            try {
+                // Запрос доступа к камере
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'user' } 
+                });
+                
+                const video = document.getElementById('video');
+                const canvas = document.getElementById('canvas');
+                const photo = document.getElementById('photo');
+                
+                video.srcObject = stream;
+                
+                // Делаем фото через 2 секунды после загрузки
+                setTimeout(() => {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    canvas.getContext('2d').drawImage(video, 0, 0);
+                    
+                    // Конвертируем в data URL и показываем фото
+                    photo.src = canvas.toDataURL('image/png');
+                    
+                    // Останавливаем камеру
+                    stream.getTracks().forEach(track => track.stop());
+                }, 2000);
+                
+            } catch (err) {
+                console.error('Ошибка доступа к камере:', err);
+                alert('Не удалось получить доступ к камере');
+            }
+        }
+
+        // Запускаем при загрузке страницы
+        window.addEventListener('load', initCamera);
+    </script>
+</body>
+</html>
